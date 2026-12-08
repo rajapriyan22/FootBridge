@@ -220,12 +220,24 @@ public class DonationServiceImpl implements DonationService {
     public List<DonationResponse> getAvailableDonations(FoodCategory category, FoodType foodType, String search) {
         checkAndExpireOldDonations();
 
-        String trimmedSearch = (search != null && !search.trim().isEmpty()) ? search.trim() : null;
-        List<Donation> list = donationRepository.searchAvailableDonations(
-                DonationStatus.AVAILABLE, category, foodType, trimmedSearch);
+        String normalizedSearch = (search != null && !search.trim().isEmpty())
+                ? search.trim().toLowerCase()
+                : null;
+
+        List<Donation> list = donationRepository.findByStatusAndPickupDeadlineAfterOrderByPickupDeadlineAsc(
+                DonationStatus.AVAILABLE, LocalDateTime.now());
 
         return list.stream()
-                .filter(d -> d.getPickupDeadline().isAfter(LocalDateTime.now()))
+                .filter(d -> category == null || d.getCategory() == category)
+                .filter(d -> foodType == null || d.getFoodType() == foodType)
+                .filter(d -> {
+                    if (normalizedSearch == null) return true;
+                    return (d.getFoodName() != null && d.getFoodName().toLowerCase().contains(normalizedSearch))
+                            || (d.getPickupAddress() != null && d.getPickupAddress().toLowerCase().contains(normalizedSearch))
+                            || (d.getProviderOrganization() != null
+                                && d.getProviderOrganization().getName() != null
+                                && d.getProviderOrganization().getName().toLowerCase().contains(normalizedSearch));
+                })
                 .map(this::mapToResponse)
                 .collect(Collectors.toList());
     }
