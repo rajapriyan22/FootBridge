@@ -24,6 +24,12 @@ export const AuthProvider = ({ children }) => {
           }
         } catch (err) {
           console.warn('Could not refresh session from server:', err.message);
+          if (err.response && (err.response.status === 401 || err.response.status === 403)) {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            setToken(null);
+            setUser(null);
+          }
         }
       }
       setLoading(false);

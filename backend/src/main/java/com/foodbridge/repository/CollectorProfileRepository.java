@@ -15,6 +15,7 @@ public interface CollectorProfileRepository extends JpaRepository<CollectorProfi
     Optional<CollectorProfile> findByUserId(Long userId);
     List<CollectorProfile> findByOrganization(Organization organization);
     List<CollectorProfile> findByOrganizationAndStatus(Organization organization, CollectorStatus status);
+    List<CollectorProfile> findByOrganizationAndStatusIn(Organization organization, List<CollectorStatus> statuses);
     List<CollectorProfile> findByStatus(CollectorStatus status);
     long countByStatus(CollectorStatus status);
 }

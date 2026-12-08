@@ -22,6 +22,7 @@ import com.foodbridge.service.NotificationService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -108,7 +109,9 @@ public class CollectorServiceImpl implements CollectorService {
         Organization ngo = organizationRepository.findByUserId(userId)
                 .orElseThrow(() -> new BadRequestException("Current user is not associated with an NGO"));
 
-        return collectorProfileRepository.findByOrganizationAndStatus(ngo, CollectorStatus.APPROVED).stream()
+        return collectorProfileRepository
+                .findByOrganizationAndStatusIn(ngo, Arrays.asList(CollectorStatus.APPROVED, CollectorStatus.VERIFIED))
+                .stream()
                 .map(this::mapToResponse)
                 .collect(Collectors.toList());
     }

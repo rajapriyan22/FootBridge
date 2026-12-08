@@ -66,6 +66,22 @@ export const CollectorOverview = () => {
         </Link>
       </div>
 
+      {/* Pending Approval Prompt */}
+      {profile?.status === 'PENDING' && (
+        <div className="p-5 bg-amber-50 border border-amber-200 rounded-3xl flex items-start gap-3 shadow-xs">
+          <AlertCircle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
+          <div className="text-xs text-amber-900 space-y-1">
+            <h3 className="font-bold text-sm text-amber-950">
+              Pending Approval from {profile?.organizationName || 'Your NGO'}
+            </h3>
+            <p className="text-amber-800">
+              Your collector registration is waiting for NGO approval before pickups can be assigned to you.
+              Log in as <strong>{profile?.organizationName || 'your affiliated NGO'}</strong>, open <strong>Collectors</strong>, and click <strong>Approve for Pickups</strong>.
+            </p>
+          </div>
+        </div>
+      )}
+
       {/* Active Pickup Prompt */}
       {pendingTasks.length > 0 && (
         <div className="p-5 bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200 rounded-3xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-xs">
